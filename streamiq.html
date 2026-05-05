@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamIQ — Income Tracker for Creators & Solopreneurs</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #ffffff0f;
+    --border2: #ffffff18;
+    --accent: #00f5a0;
+    --accent2: #00d4ff;
+    --accent3: #ff6b35;
+    --gold: #ffd166;
+    --text: #f0f0ff;
+    --muted: #7a7a9a;
+    --danger: #ff4466;
+    --premium: #a855f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .nav-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: #00ffb0; transform: translateY(-1px); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.3px;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+  .tab .lock { font-size: 10px; margin-left: 4px; opacity: 0.6; }
+
+  /* PANELS */
+  .panel { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* HERO STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--accent));
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* STREAM CARDS */
+  .streams-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+  .stream-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s;
+  }
+  .stream-card:hover { border-color: var(--border2); transform: translateX(2px); }
+
+  .stream-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .stream-info { min-width: 0; }
+  .stream-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 3px;
+    font-family: 'Syne', sans-serif;
+  }
+  .stream-score-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    width: 120px;
+  }
+  .stream-score-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .stream-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .stream-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border2); }
+  .icon-btn.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+  /* ADD STREAM FORM */
+  .add-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .field input, .field select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Instrument Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field select option { background: var(--surface); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 11px 24px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .btn-primary:hover { background: #00ffb0; transform: translateY(-1px); }
+
+  /* GOAL BAR */
+  .goal-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .goal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .goal-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .goal-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .goal-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 1s ease;
+    position: relative;
+  }
+
+  .goal-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: white;
+    border-radius: 2px;
+    box-shadow: 0 0 8px white;
+  }
+
+  .goal-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+  .badge-green { background: rgba(0,245,160,0.15); color: var(--accent); }
+  .badge-purple { background: rgba(168,85,247,0.15); color: var(--premium); }
+
+  /* PREMIUM LOCK */
+  .premium-card {
+    background: var(--surface);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 12px;
+    padding: 30px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .premium-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at top, rgba(168,85,247,0.08) 0%, transparent 70%);
+  }
+
+  .lock-icon { font-size: 32px; margin-bottom: 12px; }
+  .premium-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .premium-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .premium-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+
+  .pf-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 8px 12px;
+    background: rgba(168,85,247,0.06);
+    border-radius: 8px;
+    border: 1px solid rgba(168,85,247,0.12);
+  }
+  .pf-item .check { color: var(--premium); font-size: 14px; }
+
+  .btn-premium {
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    max-width: 280px;
+    box-shadow: 0 8px 32px rgba(168,85,247,0.3);
+  }
+  .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(168,85,247,0.4); }
+
+  .price-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .price-tag span { color: var(--gold); font-weight: 500; }
+
+  /* FORECAST SECTION */
+  .forecast-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .forecast-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .fc-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .fc-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .fc-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* MINI CHART */
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 50px;
+    margin-top: 12px;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    min-height: 4px;
+    transition: height 0.8s ease;
+    position: relative;
+  }
+
+  .bar-label {
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* TAX SECTION */
+  .tax-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tax-row:last-child { border-bottom: none; }
+
+  .tax-label { font-size: 14px; }
+  .tax-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* STREAK */
+  .streak-display {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+
+  .streak-fire { font-size: 32px; }
+  .streak-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .streak-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* CURRENCY SELECTOR */
+  .currency-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .cur-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+  }
+  .cur-btn.active {
+    background: rgba(0,245,160,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .cur-btn:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+  /* INSIGHTS */
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .insight-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .insight-text { font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .insight-text strong { color: var(--text); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .close-btn:hover { color: var(--text); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    z-index: 300;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    font-family: 'Instrument Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* LANDING HERO */
+  .hero {
+    padding: 60px 24px 40px;
+    text-align: center;
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,245,160,0.1);
+    border: 1px solid rgba(0,245,160,0.2);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 32px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-hero {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 8px 32px rgba(0,245,160,0.2);
+  }
+  .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,245,160,0.3); }
+
+  .btn-hero-sec {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border2);
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-hero-sec:hover { border-color: var(--accent); color: var(--accent); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 24px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-row.three { grid-template-columns: 1fr; }
+    .forecast-grid { grid-template-columns: 1fr; }
+    .premium-features { grid-template-columns: 1fr; }
+    .stream-card { grid-template-columns: auto 1fr auto; }
+    .stream-actions { display: none; }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    StreamIQ
+  </div>
+  <button class="nav-btn" onclick="showPremiumModal()">⚡ Go Premium</button>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+  <div class="tab" onclick="switchTab('streams')">💸 Streams</div>
+  <div class="tab" onclick="switchTab('forecast')">🔮 Forecast <span class="lock">🔒</span></div>
+  <div class="tab" onclick="switchTab('tax')">🧾 Tax <span class="lock">🔒</span></div>
+  <div class="tab" onclick="switchTab('insights')">🤖 AI Insights <span class="lock">🔒</span></div>
+</div>
+
+<!-- DASHBOARD PANEL -->
+<div id="panel-dashboard" class="panel active">
+
+  <!-- CURRENCY -->
+  <div class="currency-bar" style="margin-top:0; padding-top:0;">
+    <button class="cur-btn active" onclick="setCurrency('USD','$')">$ USD</button>
+    <button class="cur-btn" onclick="setCurrency('INR','₹')">₹ INR</button>
+    <button class="cur-btn" onclick="setCurrency('EUR','€')">€ EUR</button>
+    <button class="cur-btn" onclick="setCurrency('GBP','£')">£ GBP</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent-color: var(--accent);">
+      <div class="stat-label">Today</div>
+      <div class="stat-value" id="stat-today">$0</div>
+      <div class="stat-sub">logged earnings</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--accent2);">
+      <div class="stat-label">This Month</div>
+      <div class="stat-value" id="stat-month">$0</div>
+      <div class="stat-sub">total revenue</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--gold);">
+      <div class="stat-label">Top Stream</div>
+      <div class="stat-value" id="stat-top" style="font-size:16px;">—</div>
+      <div class="stat-sub" id="stat-top-sub">no data yet</div>
+    </div>
+    <div class="stat-card" style="--accent-color: var(--accent3);">
+      <div class="stat-label">Streak 🔥</div>
+      <div class="stat-value" id="stat-streak">0</div>
+      <div class="stat-sub">days logging</div>
+    </div>
+  </div>
+
+  <!-- GOAL -->
+  <div class="goal-section">
+    <div class="goal-header">
+      <div class="goal-title">Monthly Goal</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="goal-pct" id="goal-pct">0%</div>
+        <input type="number" id="goal-input" placeholder="Set goal" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:6px;font-size:13px;width:110px;font-family:'DM Mono',monospace;" onchange="updateGoal()" />
+      </div>
+    </div>
+    <div class="goal-bar">
+      <div class="goal-fill" id="goal-fill" style="width:0%"></div>
+    </div>
+    <div class="goal-meta">
+      <span id="goal-earned">$0 earned</span>
+      <span id="goal-target">Set a goal above</span>
+    </div>
+  </div>
+
+  <!-- QUICK LOG -->
+  <div class="section-header">
+    <div class="section-title">⚡ Quick Log</div>
+  </div>
+
+  <div class="add-form">
+    <div class="form-row three">
+      <div class="field">
+        <label>Stream</label>
+        <select id="quick-stream">
+          <option value="YouTube">▶️ YouTube</option>
+          <option value="Freelance">💼 Freelance</option>
+          <option value="Crypto">₿ Crypto</option>
+          <option value="Affiliate">🔗 Affiliate</option>
+          <option value="Blog/Site">🌐 Blog/Site</option>
+          <option value="Roblox">🎮 Roblox</option>
+          <option value="Domains">🔑 Domains</option>
+          <option value="Other">✦ Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Amount</label>
+        <input type="number" id="quick-amount" placeholder="0.00" min="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Note (optional)</label>
+        <input type="text" id="quick-note" placeholder="e.g. AdSense payout" />
+      </div>
+    </div>
+    <button class="btn-primary" onclick="logEarning()">+ Log Earning</button>
+  </div>
+
+  <!-- RECENT LOGS -->
+  <div class="section-header">
+    <div class="section-title">Recent Logs <span class="badge badge-green" id="log-count">0</span></div>
+    <button onclick="clearLogs()" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Mono',monospace;">Clear all</button>
+  </div>
+
+  <div id="logs-list">
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p>No earnings logged yet.<br>Log your first earning above!</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- STREAMS PANEL -->
+<div id="panel-streams" class="panel">
+
+  <div class="section-header" style="margin-top:0;">
+    <div class="section-title">Income Streams <span class="badge badge-green" id="stream-count">0</span></div>
+    <button class="nav-btn" style="font-size:12px;padding:6px 14px;" onclick="document.getElementById('add-stream-form').style.display='block'">+ Add Stream</button>
+  </div>
+
+  <div class="add-form" id="add-stream-form" style="display:none;">
+    <div class="form-row">
+      <div class="field">
+        <label>Stream Name</label>
+        <input type="text" id="sname" placeholder="e.g. YouTube Channel" />
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="scat">
+          <option value="YouTube">▶️ YouTube</option>
+          <option value="Freelance">💼 Freelance</option>
+          <option value="Crypto">₿ Crypto</option>
+          <option value="Affiliate">🔗 Affiliate</option>
+          <option value="Blog">🌐 Blog/Site</option>
+          <option value="Roblox">🎮 Roblox</option>
+          <option value="Domains">🔑 Domains</option>
+          <option value="App">📱 App</option>
+          <option value="Newsletter">📧 Newsletter</option>
+          <option value="Other">✦ Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Monthly Target</label>
+        <input type="number" id="starget" placeholder="500" />
+      </div>
+      <div class="field">
+        <label>Current Monthly</label>
+        <input type="number" id="scurrent" placeholder="0" />
+      </div>
+    </div>
+    <button class="btn-primary" onclick="addStream()">Add Stream</button>
+  </div>
+
+  <div class="streams-list" id="streams-list">
+    <div class="empty-state">
+      <div class="empty-icon">🌊</div>
+      <p>No streams yet. Add your income sources above.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FORECAST PANEL (PREMIUM) -->
+<div id="panel-forecast" class="panel">
+  <div id="forecast-locked">
+    <div class="premium-card">
+      <div class="lock-icon">🔮</div>
+      <div class="premium-title">Revenue Forecasting</div>
+      <div class="premium-desc">Predict your month-end earnings based on current pace. See best/worst case scenarios and know exactly how far you are from your goal.</div>
+      <div class="premium-features">
+        <div class="pf-item"><span class="check">✦</span> Month-end forecast</div>
+        <div class="pf-item"><span class="check">✦</span> Best/worst case</div>
+        <div class="pf-item"><span class="check">✦</span> Daily pace tracker</div>
+        <div class="pf-item"><span class="check">✦</span> Annual projection</div>
+        <div class="pf-item"><span class="check">✦</span> Stream comparison</div>
+        <div class="pf-item"><span class="check">✦</span> Growth rate analysis</div>
+      </div>
+      <button class="btn-premium" onclick="showPremiumModal()">Unlock Forecasting</button>
+      <div class="price-tag">From <span>$4.99/month</span> — cancel anytime</div>
+    </div>
+  </div>
+
+  <div id="forecast-preview" style="display:none;">
+    <div class="forecast-grid">
+      <div class="forecast-card">
+        <div class="fc-label">Month-End Forecast</div>
+        <div class="fc-value" id="fc-monthend" style="color:var(--accent);">$0</div>
+        <div class="fc-note" id="fc-note">based on current pace</div>
+      </div>
+      <div class="forecast-card">
+        <div class="fc-label">Daily Average</div>
+        <div class="fc-value" id="fc-daily">$0</div>
+        <div class="fc-note">to hit your goal</div>
+      </div>
+      <div class="forecast-card">
+        <div class="fc-label">Best Case</div>
+        <div class="fc-value" id="fc-best" style="color:var(--accent);">$0</div>
+        <div class="fc-note">if pace increases 20%</div>
+      </div>
+      <div class="forecast-card">
+        <div class="fc-label">Annual Run Rate</div>
+        <div class="fc-value" id="fc-annual" style="color:var(--gold);">$0</div>
+        <div class="fc-note">at current monthly</div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;">
+      <div class="section-title" style="margin-bottom:20px;">📈 Monthly Trend</div>
+      <div class="mini-chart" id="trend-chart" style="height:80px;"></div>
+      <div style="height:20px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAX PANEL (PREMIUM) -->
+<div id="panel-tax" class="panel">
+  <div id="tax-locked">
+    <div class="premium-card">
+      <div class="lock-icon">🧾</div>
+      <div class="premium-title">Tax Estimator</div>
+      <div class="premium-desc">Know exactly how much to set aside for taxes. Country-specific rates, self-employment tax, and automatic calculation so tax season never surprises you.</div>
+      <div class="premium-features">
+        <div class="pf-item"><span class="check">✦</span> Country-wise rates</div>
+        <div class="pf-item"><span class="check">✦</span> Self-employment tax</div>
+        <div class="pf-item"><span class="check">✦</span> Auto set-aside calc</div>
+        <div class="pf-item"><span class="check">✦</span> 30+ countries</div>
+        <div class="pf-item"><span class="check">✦</span> Annual tax estimate</div>
+        <div class="pf-item"><span class="check">✦</span> Export PDF report</div>
+      </div>
+      <button class="btn-premium" onclick="showPremiumModal()">Unlock Tax Estimator</button>
+      <div class="price-tag">From <span>$4.99/month</span> — cancel anytime</div>
+    </div>
+  </div>
+</div>
+
+<!-- AI INSIGHTS PANEL (PREMIUM) -->
+<div id="panel-insights" class="panel">
+  <div class="premium-card">
+    <div class="lock-icon">🤖</div>
+    <div class="premium-title">AI Insights</div>
+    <div class="premium-desc">Personalised tips to grow your weakest streams. AI analyses your income patterns and tells you exactly where to focus to increase earnings.</div>
+    <div class="premium-features">
+      <div class="pf-item"><span class="check">✦</span> Stream health score</div>
+      <div class="pf-item"><span class="check">✦</span> Growth suggestions</div>
+      <div class="pf-item"><span class="check">✦</span> Weakest stream alerts</div>
+      <div class="pf-item"><span class="check">✦</span> Income diversification</div>
+      <div class="pf-item"><span class="check">✦</span> Weekly AI report</div>
+      <div class="pf-item"><span class="check">✦</span> Goal recommendations</div>
+    </div>
+    <button class="btn-premium" onclick="showPremiumModal()">Unlock AI Insights</button>
+    <div class="price-tag">From <span>$4.99/month</span> — cancel anytime</div>
+  </div>
+</div>
+
+<!-- PREMIUM MODAL -->
+<div class="modal-overlay" id="premium-modal">
+  <div class="modal">
+    <div class="modal-title">
+      ⚡ StreamIQ Premium
+      <button class="close-btn" onclick="closePremiumModal()">×</button>
+    </div>
+
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;letter-spacing:-1px;color:var(--premium);">$4.99<span style="font-size:16px;color:var(--muted);font-weight:400;">/month</span></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace;">or $29.99/year — save 50%</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;">
+      <div class="pf-item"><span class="check">✦</span> Unlimited income streams</div>
+      <div class="pf-item"><span class="check">✦</span> Month-end revenue forecasting</div>
+      <div class="pf-item"><span class="check">✦</span> Tax estimator (30+ countries)</div>
+      <div class="pf-item"><span class="check">✦</span> AI insights & growth tips</div>
+      <div class="pf-item"><span class="check">✦</span> Export CSV & PDF reports</div>
+      <div class="pf-item"><span class="check">✦</span> Stream Score & health tracker</div>
+    </div>
+
+    <button class="btn-premium" style="max-width:100%;font-size:16px;padding:16px;" onclick="activatePremium()">Start Free 7-Day Trial</button>
+    <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">No credit card required for trial</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── STATE ───────────────────────────────────────────────
+  let state = {
+    currency: '$',
+    currencyCode: 'USD',
+    logs: JSON.parse(localStorage.getItem('siq_logs') || '[]'),
+    streams: JSON.parse(localStorage.getItem('siq_streams') || '[]'),
+    goal: parseFloat(localStorage.getItem('siq_goal') || '0'),
+    streak: parseInt(localStorage.getItem('siq_streak') || '0'),
+    lastLog: localStorage.getItem('siq_lastlog') || '',
+    isPremium: localStorage.getItem('siq_premium') === 'true'
+  };
+
+  const STREAM_ICONS = {
+    YouTube: {icon:'▶️', color:'#ff4444', bg:'rgba(255,68,68,0.15)'},
+    Freelance: {icon:'💼', color:'#00d4ff', bg:'rgba(0,212,255,0.15)'},
+    Crypto: {icon:'₿', color:'#f7931a', bg:'rgba(247,147,26,0.15)'},
+    Affiliate: {icon:'🔗', color:'#00f5a0', bg:'rgba(0,245,160,0.15)'},
+    Blog: {icon:'🌐', color:'#a855f7', bg:'rgba(168,85,247,0.15)'},
+    'Blog/Site': {icon:'🌐', color:'#a855f7', bg:'rgba(168,85,247,0.15)'},
+    Roblox: {icon:'🎮', color:'#ff6b35', bg:'rgba(255,107,53,0.15)'},
+    Domains: {icon:'🔑', color:'#ffd166', bg:'rgba(255,209,102,0.15)'},
+    App: {icon:'📱', color:'#00d4ff', bg:'rgba(0,212,255,0.15)'},
+    Newsletter: {icon:'📧', color:'#ff6b35', bg:'rgba(255,107,53,0.15)'},
+    Other: {icon:'✦', color:'#7a7a9a', bg:'rgba(122,122,154,0.15)'}
+  };
+
+  // ─── INIT ─────────────────────────────────────────────────
+  function init() {
+    checkStreak();
+    renderDashboard();
+    renderStreams();
+    if (state.goal) document.getElementById('goal-input').value = state.goal;
+    if (state.isPremium) unlockPremiumUI();
+  }
+
+  // ─── TABS ─────────────────────────────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+    if (name === 'forecast' && state.isPremium) renderForecast();
+  }
+
+  // ─── CURRENCY ─────────────────────────────────────────────
+  function setCurrency(code, sym) {
+    state.currency = sym;
+    state.currencyCode = code;
+    document.querySelectorAll('.cur-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    renderDashboard();
+  }
+
+  // ─── LOG EARNING ──────────────────────────────────────────
+  function logEarning() {
+    const stream = document.getElementById('quick-stream').value;
+    const amount = parseFloat(document.getElementById('quick-amount').value);
+    const note = document.getElementById('quick-note').value;
+
+    if (!amount || amount <= 0) { showToast('⚠️ Enter a valid amount'); return; }
+
+    const log = {
+      id: Date.now(),
+      stream,
+      amount,
+      note,
+      date: new Date().toISOString(),
+      currency: state.currencyCode
+    };
+
+    state.logs.unshift(log);
+    saveState();
+    updateStreak();
+    renderDashboard();
+
+    document.getElementById('quick-amount').value = '';
+    document.getElementById('quick-note').value = '';
+    showToast(`✅ ${state.currency}${amount.toFixed(2)} logged for ${stream}`);
+  }
+
+  // ─── STREAK ───────────────────────────────────────────────
+  function checkStreak() {
+    const today = new Date().toDateString();
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (state.lastLog === yesterday) { /* keep streak */ }
+    else if (state.lastLog !== today && state.lastLog !== yesterday && state.lastLog !== '') {
+      state.streak = 0; saveState();
+    }
+  }
+
+  function updateStreak() {
+    const today = new Date().toDateString();
+    if (state.lastLog !== today) {
+      state.streak += 1;
+      state.lastLog = today;
+      saveState();
+    }
+  }
+
+  // ─── RENDER DASHBOARD ─────────────────────────────────────
+  function renderDashboard() {
+    const today = new Date().toDateString();
+    const todayLogs = state.logs.filter(l => new Date(l.date).toDateString() === today);
+    const todayTotal = todayLogs.reduce((s, l) => s + l.amount, 0);
+
+    const now = new Date();
+    const monthLogs = state.logs.filter(l => {
+      const d = new Date(l.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+    const monthTotal = monthLogs.reduce((s, l) => s + l.amount, 0);
+
+    // Top stream
+    const streamTotals = {};
+    monthLogs.forEach(l => { streamTotals[l.stream] = (streamTotals[l.stream] || 0) + l.amount; });
+    const topStream = Object.entries(streamTotals).sort((a,b) => b[1]-a[1])[0];
+
+    document.getElementById('stat-today').textContent = `${state.currency}${todayTotal.toFixed(2)}`;
+    document.getElementById('stat-month').textContent = `${state.currency}${monthTotal.toFixed(2)}`;
+    document.getElementById('stat-top').textContent = topStream ? topStream[0] : '—';
+    document.getElementById('stat-top-sub').textContent = topStream ? `${state.currency}${topStream[1].toFixed(2)} this month` : 'no data yet';
+    document.getElementById('stat-streak').textContent = state.streak;
+
+    // Goal
+    updateGoalDisplay(monthTotal);
+
+    // Logs
+    const logsEl = document.getElementById('logs-list');
+    document.getElementById('log-count').textContent = state.logs.length;
+
+    if (state.logs.length === 0) {
+      logsEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No earnings logged yet.<br>Log your first earning above!</p></div>`;
+      return;
+    }
+
+    logsEl.innerHTML = state.logs.slice(0, 15).map(l => {
+      const info = STREAM_ICONS[l.stream] || STREAM_ICONS['Other'];
+      const d = new Date(l.date);
+      const timeStr = d.toLocaleDateString('en-US', {month:'short', day:'numeric'}) + ' · ' + d.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+      return `<div class="stream-card" style="grid-template-columns:auto 1fr auto auto;">
+        <div class="stream-icon" style="background:${info.bg};color:${info.color};">${info.icon}</div>
+        <div class="stream-info">
+          <div class="stream-name">${l.stream}</div>
+          <div style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">${l.note || timeStr}</div>
+        </div>
+        <div class="stream-amount" style="color:var(--accent);">+${state.currency}${l.amount.toFixed(2)}</div>
+        <div class="stream-actions">
+          <button class="icon-btn danger" onclick="deleteLog(${l.id})">×</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function updateGoal() {
+    state.goal = parseFloat(document.getElementById('goal-input').value) || 0;
+    saveState();
+    const now = new Date();
+    const monthLogs = state.logs.filter(l => {
+      const d = new Date(l.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+    const monthTotal = monthLogs.reduce((s, l) => s + l.amount, 0);
+    updateGoalDisplay(monthTotal);
+  }
+
+  function updateGoalDisplay(earned) {
+    const pct = state.goal > 0 ? Math.min((earned / state.goal) * 100, 100) : 0;
+    document.getElementById('goal-fill').style.width = pct + '%';
+    document.getElementById('goal-pct').textContent = pct.toFixed(0) + '%';
+    document.getElementById('goal-earned').textContent = `${state.currency}${earned.toFixed(2)} earned`;
+    document.getElementById('goal-target').textContent = state.goal > 0 ? `Goal: ${state.currency}${state.goal.toFixed(0)}` : 'Set a goal above';
+  }
+
+  // ─── STREAMS ──────────────────────────────────────────────
+  function addStream() {
+    if (!state.isPremium && state.streams.length >= 4) {
+      showToast('🔒 Upgrade to Premium for unlimited streams');
+      showPremiumModal(); return;
+    }
+    const name = document.getElementById('sname').value.trim();
+    const cat = document.getElementById('scat').value;
+    const target = parseFloat(document.getElementById('starget').value) || 0;
+    const current = parseFloat(document.getElementById('scurrent').value) || 0;
+    if (!name) { showToast('⚠️ Enter a stream name'); return; }
+
+    state.streams.push({ id: Date.now(), name, cat, target, current });
+    saveState();
+    renderStreams();
+    document.getElementById('add-stream-form').style.display = 'none';
+    document.getElementById('sname').value = '';
+    showToast(`✅ Stream "${name}" added`);
+  }
+
+  function deleteStream(id) {
+    state.streams = state.streams.filter(s => s.id !== id);
+    saveState(); renderStreams();
+  }
+
+  function renderStreams() {
+    const el = document.getElementById('streams-list');
+    document.getElementById('stream-count').textContent = state.streams.length;
+
+    if (state.streams.length === 0) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-icon">🌊</div><p>No streams yet. Add your income sources above.</p></div>`;
+      return;
+    }
+
+    el.innerHTML = state.streams.map(s => {
+      const info = STREAM_ICONS[s.cat] || STREAM_ICONS['Other'];
+      const score = s.target > 0 ? Math.min(Math.round((s.current / s.target) * 100), 100) : 0;
+      const pct = score + '%';
+      return `<div class="stream-card">
+        <div class="stream-icon" style="background:${info.bg};color:${info.color};">${info.icon}</div>
+        <div class="stream-info">
+          <div class="stream-name">${s.name}</div>
+          <div class="stream-score-bar">
+            <div class="stream-score-fill" style="width:${pct};background:${info.color};"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace;">Score: ${score}/100 · Target: ${state.currency}${s.target}</div>
+        </div>
+        <div class="stream-amount">${state.currency}${s.current.toFixed(0)}</div>
+        <div class="stream-actions">
+          <button class="icon-btn danger" onclick="deleteStream(${s.id})">×</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ─── FORECAST ─────────────────────────────────────────────
+  function renderForecast() {
+    const now = new Date();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+    const daysPassed = now.getDate();
+    const monthLogs = state.logs.filter(l => {
+      const d = new Date(l.date);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
+    const earned = monthLogs.reduce((s,l) => s+l.amount, 0);
+    const dailyAvg = daysPassed > 0 ? earned / daysPassed : 0;
+    const forecast = dailyAvg * daysInMonth;
+    const best = forecast * 1.2;
+    const annual = (earned / daysPassed) * 365;
+
+    document.getElementById('fc-monthend').textContent = `${state.currency}${forecast.toFixed(0)}`;
+    document.getElementById('fc-daily').textContent = `${state.currency}${dailyAvg.toFixed(2)}`;
+    document.getElementById('fc-best').textContent = `${state.currency}${best.toFixed(0)}`;
+    document.getElementById('fc-annual').textContent = `${state.currency}${annual.toFixed(0)}`;
+    document.getElementById('fc-note').textContent = `based on ${daysPassed} days of data`;
+
+    // Mini chart
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const chartEl = document.getElementById('trend-chart');
+    const vals = [0.3,0.5,0.4,0.6,0.7,0.65,0.8,0.75,0.9,1.0,forecast/Math.max(forecast,1),best/Math.max(forecast,1)].slice(-6);
+    const colors = ['var(--border2)','var(--border2)','var(--border2)','var(--border2)','var(--accent)','var(--accent2)'];
+    chartEl.innerHTML = vals.map((v,i) => `
+      <div class="bar" style="background:${colors[i]};height:${Math.max(v*100,8)}%;opacity:${i<4?0.5:1};">
+        <div class="bar-label">${months[(now.getMonth()-5+i+12)%12]}</div>
+      </div>`).join('');
+
+    document.getElementById('forecast-locked').style.display = 'none';
+    document.getElementById('forecast-preview').style.display = 'block';
+  }
+
+  // ─── PREMIUM ──────────────────────────────────────────────
+  function showPremiumModal() {
+    document.getElementById('premium-modal').classList.add('open');
+  }
+
+  function closePremiumModal() {
+    document.getElementById('premium-modal').classList.remove('open');
+  }
+
+  function activatePremium() {
+    state.isPremium = true;
+    localStorage.setItem('siq_premium', 'true');
+    closePremiumModal();
+    unlockPremiumUI();
+    showToast('🎉 Premium activated! All features unlocked.');
+  }
+
+  function unlockPremiumUI() {
+    document.querySelectorAll('.lock').forEach(l => l.style.display = 'none');
+  }
+
+  // ─── UTILS ────────────────────────────────────────────────
+  function deleteLog(id) {
+    state.logs = state.logs.filter(l => l.id !== id);
+    saveState(); renderDashboard();
+  }
+
+  function clearLogs() {
+    if (!confirm('Clear all logs?')) return;
+    state.logs = []; saveState(); renderDashboard();
+  }
+
+  function saveState() {
+    localStorage.setItem('siq_logs', JSON.stringify(state.logs));
+    localStorage.setItem('siq_streams', JSON.stringify(state.streams));
+    localStorage.setItem('siq_goal', state.goal);
+    localStorage.setItem('siq_streak', state.streak);
+    localStorage.setItem('siq_lastlog', state.lastLog);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Close modal on overlay click
+  document.getElementById('premium-modal').addEventListener('click', function(e) {
+    if (e.target === this) closePremiumModal();
+  });
+
+  init();
+</script>
+</body>
+</html>
